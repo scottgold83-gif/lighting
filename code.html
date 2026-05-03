@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+</head>
+
+<body class="bg-gray-50 text-gray-900 min-h-screen flex flex-col">
+
+<main class="flex-grow pt-16 pb-24 px-6 max-w-lg mx-auto w-full">
+
+<h1 class="text-2xl font-bold text-center mb-8">LUME AI</h1>
+
+<!-- STEP 1 -->
+<div onclick="document.getElementById('light').click()" 
+     class="mb-6 p-6 border rounded-xl text-center cursor-pointer hover:shadow">
+
+  <p class="font-semibold">Step 1: Upload Light</p>
+  <p id="lightName" class="text-sm text-blue-600 mt-2"></p>
+
+  <input type="file" id="light" class="hidden" onchange="showFileName('lightName', this)">
+</div>
+
+<!-- STEP 2 -->
+<div onclick="document.getElementById('room').click()" 
+     class="mb-6 p-6 border rounded-xl text-center cursor-pointer hover:shadow">
+
+  <p class="font-semibold">Step 2: Upload Room</p>
+  <p id="roomName" class="text-sm text-orange-600 mt-2"></p>
+
+  <input type="file" id="room" class="hidden" onchange="showFileName('roomName', this)">
+</div>
+
+<!-- BUTTON -->
+<button onclick="generate()" class="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold">
+  Combine & Visualize
+</button>
+
+<!-- LOADING -->
+<p id="loading" class="text-center mt-4 hidden">Generating...</p>
+
+<!-- RESULT -->
+<div class="mt-6">
+  <img id="result" class="w-full rounded-lg hidden"/>
+</div>
+
+</main>
+
+<script>
+function showFileName(id, input) {
+  if (input.files.length > 0) {
+    document.getElementById(id).innerText = input.files[0].name;
+  }
+}
+
+async function generate() {
+  const room = document.getElementById("room").files[0];
+  const light = document.getElementById("light").files[0];
+  const loading = document.getElementById("loading");
+  const result = document.getElementById("result");
+
+  if (!room || !light) {
+    alert("Upload both images");
+    return;
+  }
+
+  loading.classList.remove("hidden");
+  result.classList.add("hidden");
+
+  const formData = new FormData();
+  formData.append("room", room);
+  formData.append("light", light);
+
+  try {
+    const res = await fetch("http://localhost:3001/generate", {
+      method: "POST",
+      body: formData
+    });
+
+    const data = await res.json();
+
+    result.src = "data:image/png;base64," + data.image;
+    result.classList.remove("hidden");
+
+  } catch (err) {
+    console.error(err);
+    alert("Something went wrong");
+  }
+
+  loading.classList.add("hidden");
+}
+</script>
+
+</body>
+</html> 
